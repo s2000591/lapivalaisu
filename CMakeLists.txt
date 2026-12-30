@@ -1,0 +1,15 @@
+cmake_minimum_required(VERSION 3.16)
+project(Lapivalaisu VERSION 0.1.0 LANGUAGES CXX)
+
+add_library(lapivalaisu INTERFACE)
+target_include_directories(lapivalaisu INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}")
+target_compile_features(lapivalaisu INTERFACE cxx_std_17)
+
+if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
+    include(CTest)
+    if(BUILD_TESTING)
+        add_executable(lapi_tests tests.cpp)
+        target_link_libraries(lapi_tests PRIVATE lapivalaisu)
+        add_test(NAME engine COMMAND lapi_tests)
+    endif()
+endif()
