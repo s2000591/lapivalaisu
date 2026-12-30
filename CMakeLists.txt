@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(Lapivalaisu VERSION 0.2.0 LANGUAGES C CXX)
+project(Lapivalaisu VERSION 0.3.0 LANGUAGES C CXX)
 
 add_library(lapivalaisu INTERFACE)
 target_include_directories(lapivalaisu INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}")
@@ -28,4 +28,10 @@ if(LAPI_PLUGIN)
     target_sources(LapiPlugin PRIVATE Plugin.cpp)
     target_compile_definitions(LapiPlugin PUBLIC JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0)
     target_link_libraries(LapiPlugin PRIVATE lapivalaisu juce::juce_audio_utils PUBLIC juce::juce_recommended_config_flags)
+endif()
+
+option(LAPI_DEMOS "Build 18 material listening examples" OFF)
+if(LAPI_DEMOS)
+    add_executable(lapi_demos demos.cpp)
+    target_link_libraries(lapi_demos PRIVATE lapivalaisu)
 endif()

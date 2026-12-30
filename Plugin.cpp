@@ -19,10 +19,19 @@ class Processor final : public juce::AudioProcessor {
         list.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{"p11",1},juce::String::fromUTF8("Offset Hz"),float(-100),float(100),float(0)));
         list.add(std::make_unique<juce::AudioParameterBool>(juce::ParameterID{"p12",1},juce::String::fromUTF8("Calibrate (rising edge)"),false));
         list.add(std::make_unique<juce::AudioParameterBool>(juce::ParameterID{"p13",1},juce::String::fromUTF8("Anneal (rising edge)"),false));
+        list.add(std::make_unique<juce::AudioParameterChoice>(juce::ParameterID{"medium",1},"Material",
+            juce::StringArray{"Use Sample","Mica","Aerogel","Permafrost","Ceramic","Ferrofluid","Opal","Glass","Fossil"},0));
+        list.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{"pressure",1},"Pressure",0.f,1.f,.4f));
+        list.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{"motion",1},"Motion",0.f,1.f,.5f));
+        list.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{"depth",1},"Depth",0.f,1.f,.55f));
         return list;
     }
     juce::AudioProcessorValueTreeState state{*this,nullptr,"Parameters",layout()};
     std::array<std::atomic<float>*,14> values{};
+    std::atomic<float>* medium=state.getRawParameterValue("medium");
+    std::atomic<float>* pressure=state.getRawParameterValue("pressure");
+    std::atomic<float>* motion=state.getRawParameterValue("motion");
+    std::atomic<float>* depth=state.getRawParameterValue("depth");
     lapi::Engine engine{48000};
     bool wasCal=false, wasReset=false;
     juce::Reverb room;
@@ -74,6 +83,8 @@ public:
         p.offsetHz = values[11]->load();
         cal = values[12]->load();
         resetMemory = values[13]->load();
+        p.medium=int(medium->load());
+        p.pressure=pressure->load();p.motion=motion->load();p.depth=depth->load();
         engine.setParams(p);
         if(resetMemory && !wasReset) engine.anneal();
         if(cal && !wasCal) engine.calibrate();

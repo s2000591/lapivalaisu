@@ -96,15 +96,22 @@ int main() {
           std::equal(rest.l.begin(), rest.l.end(), all.l.begin()+397) &&
           std::equal(rest.r.begin(), rest.r.end(), all.r.begin()+397), "block boundaries");
 
-    std::array<std::vector<float>,4> examples;
-    for(int i=0;i<4;i++) {
+    std::array<std::vector<float>,12> examples;
+    for(int i=0;i<12;i++) {
         Engine sample(48000);
         Params patch;
-        patch.sample=i;
+        patch.sample=i<4?i:0;patch.medium=i<4?0:i-3;
         sample.setParams(patch);
         sample.noteOn(60,.85f);
         examples[i]=Buffer(sample,12000).l;
         for(int j=0;j<i;j++) check(examples[j]!=examples[i],"sample response");
+        if(i>=4){
+            patch.motion=0;patch.depth=1;patch.pressure=1;
+            sample.setParams(patch);Buffer sweep(sample,16000);
+            check(sweep.rms(0,16000)>.0001,"non silent material");
+            patch.temperature=.93f;sample.setParams(patch);
+            Buffer hot(sample,4096);
+        }
         sample.panic();
         check(Buffer(sample,128).rms(0,128)==0,"panic");
     }
