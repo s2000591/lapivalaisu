@@ -1,8 +1,8 @@
-# Läpivalaisu 0.1.0
+# Läpivalaisu 0.2.0
 
 Kaksikampasynteesin kokeellinen stereoäänimoottori. Soita sointu, ota siitä vertailumittaus ja lämmitä näytettä. Residual-tilassa kuulet, miten näyte muuttuu.
 
-Ensimmäinen versio on itsenäinen C++17-otsaketiedosto. Käyttöliittymä, MIDI-laiteyhteys ja VST3 jäävät myöhemmäksi. Materiaalit ja kaasujen aika-asteikot ovat luovia malleja. Ne eivät perustu mitattuihin näytespektreihin.
+Moottori on itsenäinen C++17-otsaketiedosto. Valitse CMake 3.22+:lla -DLAPI_PLUGIN=ON, jos haluat myös JUCE VST3- ja Standalone-versiot. Sample valitsee kiteen, jään, veden tai höyryn. Space säätää pluginin kaikua. Calibrate ja Anneal toimivat kytkettäessä päälle. Parametrit tallentuvat, materiaalin historia ei. Materiaalit ja kaasujen aika-asteikot ovat luovia malleja. Ne eivät perustu mitattuihin näytespektreihin.
 
 ## Kokeile
 

@@ -8,6 +8,8 @@
 namespace lapi {
 
 struct Params {
+    int sample = 0;
+    float space = .23f;
     float attack = .15f, release = 2.f;
     float temperature = .2f, echo = .3f, period = .42f;
     float memory = .6f, disorder = .05f, offsetHz = 0.f;
@@ -24,6 +26,8 @@ public:
     }
 
     void setParams(Params next) {
+        p.sample = std::clamp(next.sample,0,3);
+        p.space = unit(next.space);
         p.attack = limit(next.attack, .001f, 10.f);
         p.release = limit(next.release, .005f, 30.f);
         p.temperature = unit(next.temperature);
@@ -43,6 +47,7 @@ public:
         for (auto& x : state) x = unit(x);
         cells = state;
     }
+    void panic() { voices.fill({}); }
     void anneal() { cells.fill(0); }
 
     void noteOn(int key, float velocity) {
@@ -149,10 +154,24 @@ private:
         const double imprint = cells[t.band] * p.memory;
         const double x = t.axis + 1.5 * heat + .5 * imprint;
         const double lattice = std::sin(5.3 * x + 1.2 * std::sin(2.4 * x));
-        const double absorption = .56 + .4 * lattice;
+        double absorption = .56 + .4 * lattice;
+        // Artistic transfer functions, not measured optical constants.
+        double phaseShift = 0.;
+        if (p.sample == 1) {
+            double ridge = std::pow(.5+.5*std::cos(12*x), 4);
+            absorption = .25 + .65*ridge + .1*heat;
+            phaseShift = 1.8*ridge;
+        } else if (p.sample == 2) {
+            absorption = (.65+.29*std::sin(3*x))/(1.+.17*t.tilt*t.tilt);
+            phaseShift = -heat*t.tilt;
+        } else if (p.sample == 3) {
+            double line = std::sin(8*x+.7*std::sin(2*x));
+            absorption = .14+.85/(1.+35.*line*line);
+            phaseShift = std::atan(6*line);
+        }
         const double amplitude = t.scale * std::exp(-t.tilt * (1.5 - 1.35 * p.brightness))
                                * absorption * (1. - .6 * imprint);
-        return std::polar(amplitude, 1.3 * std::cos(3.1 * x) + 2. * imprint);
+        return std::polar(amplitude, 1.3 * std::cos(3.1 * x) + 2. * imprint + phaseShift);
     }
 
     void retarget(Voice& v) {

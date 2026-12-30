@@ -95,4 +95,17 @@ int main() {
     check(std::equal(first.l.begin(), first.l.end(), all.l.begin()) &&
           std::equal(rest.l.begin(), rest.l.end(), all.l.begin()+397) &&
           std::equal(rest.r.begin(), rest.r.end(), all.r.begin()+397), "block boundaries");
+
+    std::array<std::vector<float>,4> examples;
+    for(int i=0;i<4;i++) {
+        Engine sample(48000);
+        Params patch;
+        patch.sample=i;
+        sample.setParams(patch);
+        sample.noteOn(60,.85f);
+        examples[i]=Buffer(sample,12000).l;
+        for(int j=0;j<i;j++) check(examples[j]!=examples[i],"sample response");
+        sample.panic();
+        check(Buffer(sample,128).rms(0,128)==0,"panic");
+    }
 }
