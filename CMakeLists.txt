@@ -22,7 +22,7 @@ if(LAPI_PLUGIN)
                         GIT_TAG 8.0.17-security GIT_SHALLOW TRUE)
     FetchContent_MakeAvailable(JUCE)
     juce_add_plugin(LapiPlugin
-        COMPANY_NAME "s2000591" PRODUCT_NAME "Lapivalaisu"
+        COMPANY_NAME "Attic Workshop" PRODUCT_NAME "Lapivalaisu"
         PLUGIN_MANUFACTURER_CODE S2k5 PLUGIN_CODE Lpv1
         IS_SYNTH TRUE NEEDS_MIDI_INPUT TRUE FORMATS VST3 Standalone)
     target_sources(LapiPlugin PRIVATE Plugin.cpp)
